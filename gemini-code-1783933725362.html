@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImgBB Image Uploader</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 30px; background-color: #f4f4f9; }
+        .container { max-width: 400px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        input[type="file"] { margin-bottom: 15px; width: 100%; }
+        button { width: 100%; padding: 10px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #218838; }
+        #result { margin-top: 20px; text-align: center; word-wrap: break-word; }
+        img.preview { max-width: 100%; margin-top: 15px; border-radius: 5px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Image Upload</h2>
+    
+    <input type="file" id="imageInput" accept="image/*">
+    
+    <button onclick="uploadImage()">Upload to ImgBB</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    function uploadImage() {
+        const fileInput = document.getElementById('imageInput');
+        const resultDiv = document.getElementById('result');
+
+        // Image select pannirukangala nu check panradhu
+        if (fileInput.files.length === 0) {
+            alert("Mudhalla oru image ah select pannunga!");
+            return;
+        }
+
+        const file = fileInput.files[0];
+        const apiKey = "3657e6980491ec94506a35e6c9351561"; // Unga ImgBB API Key
+        
+        // Form data create panni image ah add panradhu
+        const formData = new FormData();
+        formData.append("image", file);
+
+        resultDiv.innerHTML = "<p style='color: blue;'>Uploading... Konja neram wait pannunga ⏳</p>";
+
+        // ImgBB API ku anupuradhu (Fetch API use panni)
+        fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const imageUrl = data.data.url;
+                // Upload aanadhum URL and Image preview ah kaaturadhu
+                resultDiv.innerHTML = `
+                    <p style="color: green;">✅ <b>Upload Success!</b></p>
+                    <p>🔗 <a href="${imageUrl}" target="_blank">${imageUrl}</a></p>
+                    <img src="${imageUrl}" class="preview" alt="Uploaded Image">
+                `;
+            } else {
+                resultDiv.innerHTML = `<p style="color: red;">❌ Upload failed: ${data.error.message}</p>`;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            resultDiv.innerHTML = `<p style="color: red;">❌ Oru error vandhuruku. Internet connection ah check pannunga.</p>`;
+        });
+    }
+</script>
+
+</body>
+</html>
